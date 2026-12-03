@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Factory Optimizer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div>
+        <h1>Factory Optimizer</h1>
+        <p>Построение производственной схемы</p>
+      </div>
+      <div id="apiStatus" class="status status-checking">Проверка сервера...</div>
+    </header>
+
+    <section class="panel controls">
+      <h2>Параметры производства</h2>
+
+      <label for="materialSelect">Материал</label>
+      <select id="materialSelect" disabled>
+        <option value="">Загрузка списка материалов...</option>
+      </select>
+      <p id="materialsInfo" class="hint">Список загружается с сервера Render.</p>
+
+      <label for="quantityInput">Количество для производства</label>
+      <input id="quantityInput" type="number" min="1" step="1" value="1" placeholder="Например, 100">
+
+      <button id="drawButton" type="button" disabled>Получить чертёж</button>
+      <p id="message" class="message" role="status">Подключаемся к серверу...</p>
+    </section>
+
+    <section class="panel drawing-panel">
+      <div class="drawing-heading">
+        <div>
+          <h2>Чертёж производства</h2>
+          <p>Сетка 70 × 70 · координаты X / Y</p>
+        </div>
+        <div id="drawingLabel" class="drawing-label">Ожидание расчёта</div>
+      </div>
+
+      <div id="drawingArea" class="drawing-area">
+        <div class="empty-state">
+          <div class="empty-icon">70 × 70</div>
+          <p>Выберите материал и количество, затем нажмите «Получить чертёж».</p>
+        </div>
+      </div>
+
+      <div id="stats" class="stats hidden">
+        <div class="stat">
+          <span class="stat-name">Score</span>
+          <strong id="scoreValue">—</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-name">Занимаемая площадь</span>
+          <strong id="areaValue">—</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-name">Время исполнения</span>
+          <strong id="timeValue">—</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-name">PBC Score</span>
+          <strong id="pbcValue">—</strong>
+        </div>
+      </div>
+      <p id="resultNote" class="hint result-note"></p>
+    </section>
+
+    <footer>Factory Optimizer · расчёты выполняются на Python-сервере Render</footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
