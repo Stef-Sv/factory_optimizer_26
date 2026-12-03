@@ -1,0 +1,20 @@
+﻿English name;Type;Size;Input ports;Output ports;Input cells;Output cells;Speed (s);Power use
+Transport Belt;Logistic;1x1;1;1;1;1;2;0
+Splitter;Logistic;1x1;1;1;1;1;2;0
+Belt Bridge;Logistic;1x1;1;1;1;1;2;0
+Converger;Logistic;1x1;1;1;1;1;2;0
+Protocol Stash;Depot Access;3x3;3;3;6;6;0;5
+Depot Soader;Depot Access;3x1;1;0;1;1;0;0
+Depot Unloader;Depot Access;1x3;0;1;1;1;0;0
+Refining Unit;Production 1;3x3;3;3;1;1;2;5
+Shredding Unit;Production 1;3x3;3;3;1;1;2;5
+Fitting Unit;Production 1;3x3;3;3;1;1;2;20
+Moulding Unit;Production 1;3x3;3;3;1;1;2;10
+Planting Unit;Production 1;5x5;5;5;1;1;2;20
+Seed-Picking Unit;Production 1;5x5;5;5;1;1;2;10
+Gearing Unit;Production 2;4x6;6;6;2;1;10;10
+Filling Unit;Production 2;4x6;6;6;2;1;10;20
+Packaging Unit;Production 2;4x6;6;6;2;1;10;20
+Grinding Unit;Production 2;4x6;6;6;2;1;2;50
+Electric Pylon;Power;2x2;0;0;0;0;0;0
+Thermal Bank;Power;2x2;2;0;1;0;40;0

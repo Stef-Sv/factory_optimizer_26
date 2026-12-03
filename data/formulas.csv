@@ -1,0 +1,54 @@
+﻿target material;Qty targ;Unit;1st material;Qty 1st;2nd material;Qty 2nd
+Aketine;1;Planting Unit;Aketine Seed;1;0;0
+Aketine Powder;2;Shredding Unit;Aketine;1;0;0
+Aketine Seed;2;Seed-Picking Unit;Aketine;1;0;0
+Amethyst Bottle;1;Moulding Unit;Amethyst Fiber;2;0;0
+Amethyst Component;1;Gearing Unit;Origocrust;5;Amethyst Fiber;5
+Amethyst Fiber;1;Refining Unit;Amethyst Ore;1;0;0
+Amethyst Part;1;Fitting Unit;Amethyst Fiber;1;0;0
+Amethyst Powder;1;Shredding Unit;Amethyst Fiber;1;0;0
+Buck Capsule [A];1;Filling Unit;Steel Bottle;10;Ground Buckflower Powder;10
+Buck Capsule [B];1;Filling Unit;Ferrium Bottle;10;Buckflower Powder;10
+Buck Capsule [C];1;Filling Unit;Amethyst Bottle;5;Buckflower Powder;5
+Buckflower;1;Planting Unit;Buckflower Seed;1;0;0
+Buckflower Powder;2;Shredding Unit;Buckflower;1;0;0
+Buckflower Seed;2;Seed-Picking Unit;Buckflower;1;0;0
+Canned Citrome [A];1;Filling Unit;Steel Bottle;10;Ground Citrome Powder;10
+Canned Citrome [B];1;Filling Unit;Ferrium Bottle;10;Citrome Powder;10
+Canned Citrome [C];1;Filling Unit;Amethyst Bottle;5;Citrome Powder;5
+Carbon;1;Refining Unit;Buckflower;1;0;0
+Carbon Powder;2;Shredding Unit;Carbon;1;;
+Citrome;1;Planting Unit;Citrome Seed;1;0;0
+Citrome Powder;2;Shredding Unit;Citrome;1;;
+Citrome Seed;2;Seed-Picking Unit;Citrome;1;0;0
+Crystom Component;1;Gearing Unit;Packed Origocrust;10;Cryston Fiber;10
+Cryston Bottle;1;Moulding Unit;Cryston Fiber;2;0;0
+Cryston Fiber;1;Refining Unit;Cryston Powder;1;0;0
+Cryston Part;1;Fitting Unit;Cryston Fiber;1;0;0
+Cryston Powder;1;Grinding Unit;Amethyst Powder;2;Sandleaf Powder;1
+Dense Carbon Powder;1;Grinding Unit;Carbon Powder;2;Sandleaf Powder;1
+Dense Ferrium Powder;1;Grinding Unit;Ferrium Powder;2;Sandleaf Powder;1
+Dense Originium Powder;1;Grinding Unit;Originium Powder;2;Sandleaf Powder;1
+Dense Origocrust Powder;1;Grinding Unit;Origocrust Powder;2;Sandleaf Powder;1
+Ferrium;1;Refining Unit;Ferrium Ore;1;0;0
+Ferrium Bottle;1;Moulding Unit;Ferrium;2;0;0
+Ferrium Component;1;Gearing Unit;Origocrust;10;Ferrium;10
+Ferrium Part;1;Fitting Unit;Ferrium;1;0;0
+Ferrium Powder;1;Shredding Unit;Ferrium;1;0;0
+Ground Buckflower Powder;1;Grinding Unit;Buckflower Powder;2;Sandleaf Powder;1
+Ground Citrome Powder;1;Grinding Unit;Citrome Powder;2;Sandleaf Powder;1
+HC Valley Battery;1;Packaging Unit;Steel Part;10;Dense Originium Powder;15
+Industrial Explosive;1;Packaging Unit;Amethyst Part;5;Aketine Powder;1
+LC Valley Battery;1;Packaging Unit;Amethyst Part;5;Originium Powder;10
+Originium Powder;1;Shredding Unit;Originium Ore;1;0;0
+Origocrust;1;Refining Unit;Originium Ore;1;0;0
+Origocrust Powder;1;Shredding Unit;Origocrust;1;0;0
+Packed Origocrust;1;Refining Unit;Dense Origocrust Powder;1;0;0
+Sandleaf;1;Planting Unit;Sandleaf Seed;1;0;0
+Sandleaf Powder;3;Shredding Unit;Sandleaf;1;0;0
+Sandleaf Seed;2;Seed-Picking Unit;Sandleaf;1;0;0
+SC Valley Battery;1;Packaging Unit;Ferrium Part;10;Originium Powder;15
+Stabilized Carbon;1;Refining Unit;Dense Carbon Powder;1;0;0
+Steel;1;Refining Unit;Dense Ferrium Powder;1;0;0
+Steel Bottle;1;Moulding Unit;Steel;2;0;0
+Steel Part;1;Fitting Unit;Steel;1;0;0
