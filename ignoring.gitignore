@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+.DC_Store
+.env
+result.json
