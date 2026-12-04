@@ -1,4 +1,3 @@
-"""Sequential, resumable raw dataset generation using the existing optimizer."""
 import csv
 import hashlib
 import json
@@ -50,7 +49,6 @@ def build_orders(catalog, mode='all', custom=(), extra=()):
 
 
 def generate_dataset(orders, output_dir, *, base_seed=None, settings=None, data_dir=None, verbose=False):
-    """One writer per output directory. Resume only with identical configuration."""
     settings = dict(settings or {})
     if 'SEED' in settings:
         raise ValueError('Используйте base_seed вместо settings[SEED].')
@@ -65,7 +63,6 @@ def generate_dataset(orders, output_dir, *, base_seed=None, settings=None, data_
     out.mkdir(parents=True, exist_ok=True)
     jobs = out / 'jobs'
     jobs.mkdir(exist_ok=True)
-    # Hash the actual algorithm sources and source CSV files, so incompatible runs cannot mix.
     sources = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                for p in sorted(Path(__file__).parent.glob('*.py'))}
     csv_hashes = {p: hashlib.sha256((data_dir / p).read_bytes()).hexdigest()
@@ -116,11 +113,9 @@ def generate_dataset(orders, output_dir, *, base_seed=None, settings=None, data_
         if job_path(index).exists():
             print(f'[{index}/{len(orders)}] {name} ×{quantity}: уже обработано.', flush=True)
             continue
-        # Stable independent seed; rerun interrupted order with the same seed.
         seed = int.from_bytes(hashlib.sha256(f"{manifest['base_seed']}:{name}:{quantity}".encode()).digest()[:8], 'big')
         print(f'[{index}/{len(orders)}] {name} ×{quantity}; seed={seed}', flush=True)
         record = dict(index=index, material=name, quantity=quantity, seed=seed, rows=[], counts={})
-        # Fresh instance avoids state leakage across recipes. Detailed output is retained on disk.
         with (out / f'job_{index:04d}.log').open('w', encoding='utf-8') as log:
             with nullcontext() if verbose else redirect_stdout(log):
                 e = FactoryOptimizer(data_dir=data_dir, SEED=seed, **settings)
