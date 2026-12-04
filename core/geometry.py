@@ -10,7 +10,7 @@ class GeometryMixin:
             w,h = h,w
         body = {(a,b) for a in range(x,x+w) for b in range(y,y+h)}
         if i in depots:
-            return body, set(), {(x+1,y+1)}  # единственный выход, напротив средней клетки
+            return body, set(), {(x+1,y+1)} 
         sides = [{(x+w,b) for b in range(y,y+h)}, {(a,y+h) for a in range(x,x+w)},
                  {(x-1,b) for b in range(y,y+h)}, {(a,y-1) for a in range(x,x+w)}]
         return body, sides[(r+2)%4], sides[r]
