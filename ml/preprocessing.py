@@ -1,4 +1,3 @@
-"""Merge and validate raw datasets without changing generator source hashes."""
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -65,11 +64,6 @@ SPLIT_METHOD = 'Stratified by Target_name; identical input features kept togethe
 
 
 def stratified_indices(df, test_size=.2, random_state=42):
-    """Allocate test rows by material; identical feature vectors never cross the split.
-
-    Randomized subset-sum within each material, then choose feasible counts
-    minimizing squared deviation from proportional quotas at the global target.
-    """
     if not 0 < test_size < 1:
         raise ValueError('test_size must be between 0 and 1')
     rng = np.random.default_rng(random_state)
@@ -87,7 +81,6 @@ def stratified_indices(df, test_size=.2, random_state=42):
                 reachable.setdefault(count + len(block), picked + (i,))
         feasible = {k: v for k, v in reachable.items() if 0 < k < len(material)}
         options.append((len(material), blocks, feasible))
-    # Dynamic programming across materials preserves the requested total where feasible.
     states = {0: (0., ())}
     for n, blocks, feasible in options:
         next_states = {}
@@ -109,7 +102,6 @@ def stratified_indices(df, test_size=.2, random_state=42):
 
 
 def prepare_dataset(df, output_dir, categories=None):
-    """Prepare numeric data and stratified holdout without fitting any regressor."""
     import json
     import joblib
     categories = catalog() if categories is None else list(categories)
