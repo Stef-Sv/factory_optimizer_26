@@ -1,4 +1,3 @@
-// Адрес уже опубликованного Python API на Render.
 const API_URL = "https://factory-optimizer-api.onrender.com";
 
 const materialSelect = document.getElementById("materialSelect");
@@ -39,7 +38,6 @@ async function loadMaterials() {
 
     materialSelect.innerHTML = "";
     materials.forEach((item) => {
-      // API обычно возвращает список строк. Объекты тоже поддерживаются.
       const name = typeof item === "string"
         ? item
         : (item.name || item.material || item["English name"]);
@@ -75,7 +73,6 @@ async function loadMaterials() {
 }
 
 function showLoading() {
-  drawingLabel.textContent = "Выполняется оптимизация...";
   drawingArea.innerHTML = `
     <div class="loading-state">
       <div class="loader-square"></div>
@@ -126,22 +123,19 @@ function renderBlueprint(result) {
     return;
   }
 
-  // Сетка 70 x 70. Одна клетка SVG равна 10 условным единицам.
   const gridSize = 70;
   const cell = 10;
   const svg = svgElement("svg", {
     viewBox: `0 0 ${gridSize * cell} ${gridSize * cell}`,
     class: "blueprint",
     role: "img",
-    "aria-label": "Чертёж производственной схемы 70 на 70"
+    "aria-label": "Чертёж производственной схемы"
   });
 
-  // Светлый фон чертежа.
   svg.appendChild(svgElement("rect", {
     x: 0, y: 0, width: 700, height: 700, fill: "#e7e9eb"
   }));
 
-  // Тонкая сетка.
   const grid = svgElement("g", {
     stroke: "#c5cbd0",
     "stroke-width": "0.55",
@@ -157,23 +151,6 @@ function renderBlueprint(result) {
   }
   svg.appendChild(grid);
 
-  // Нумерация осей через каждые 10 клеток.
-  const axis = svgElement("g", {
-    fill: "#69727a",
-    "font-size": "8",
-    "font-family": "Arial, sans-serif"
-  });
-  for (let i = 10; i <= 70; i += 10) {
-    const tx = svgElement("text", { x: i * cell - 2, y: 9, "text-anchor": "end" });
-    tx.textContent = i;
-    axis.appendChild(tx);
-    const ty = svgElement("text", { x: 2, y: i * cell - 2 });
-    ty.textContent = i;
-    axis.appendChild(ty);
-  }
-  svg.appendChild(axis);
-
-  // Стрелка направления конвейера.
   const defs = svgElement("defs");
   const marker = svgElement("marker", {
     id: "beltArrow",
@@ -191,7 +168,6 @@ function renderBlueprint(result) {
   defs.appendChild(marker);
   svg.appendChild(defs);
 
-  // Конвейеры рисуем до модулей, чтобы линии не перекрывали подписи.
   conveyors.forEach((belt) => {
     const path = Array.isArray(belt.path) ? belt.path : [];
     if (path.length < 2) return;
@@ -216,7 +192,6 @@ function renderBlueprint(result) {
     }
   });
 
-  // Корпуса модулей с подписями-инициалами.
   modules.forEach((module) => {
     const x = Number(module.X);
     const y = Number(module.Y);
@@ -225,7 +200,6 @@ function renderBlueprint(result) {
 
     if (![x, y, width, height].every(Number.isFinite)) return;
 
-    // В API размеры передаются до поворота; для 90/270 меняем стороны.
     const rotation = Number(module.rotation || 0);
     if (Math.abs(rotation % 180) === 90) {
       [width, height] = [height, width];
@@ -301,7 +275,7 @@ function showStats(result) {
 
 async function getBlueprint() {
   if (!serverReady) {
-    setMessage("Сервер пока недоступен. Обновите страницу через некоторое время.", "error");
+    setMessage("Сервер недоступен. Обновите страницу через некоторое время.", "error");
     return;
   }
 
@@ -321,7 +295,7 @@ async function getBlueprint() {
 
   drawButton.disabled = true;
   showLoading();
-  setMessage("Запрос отправлен. Ожидаем завершения оптимизации...");
+  setMessage("Расчет чертежа...");
 
   try {
     const response = await fetch(`${API_URL}/api/optimize`, {
@@ -344,7 +318,7 @@ async function getBlueprint() {
     showStats(result);
 
     if (result.verified) {
-      setMessage("Чертёж успешно получен.", "success");
+      setMessage("Чертёж получен.", "success");
     } else {
       setMessage("Расчёт завершён, но допустимая схема не найдена.", "error");
     }
@@ -365,5 +339,4 @@ async function getBlueprint() {
 
 drawButton.addEventListener("click", getBlueprint);
 
-// При загрузке страницы проверяем сервер и получаем реальный каталог материалов.
 loadMaterials();
