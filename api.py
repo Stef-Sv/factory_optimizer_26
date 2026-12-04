@@ -13,9 +13,6 @@ from main import optimize_factory
 from core import FactoryOptimizer
 
 
-# --------------------------------------------------
-# APPLICATION
-# --------------------------------------------------
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("factory_optimizer")
@@ -27,9 +24,6 @@ app = FastAPI(
 )
 
 
-# --------------------------------------------------
-# CORS: allow requests from Netlify
-# --------------------------------------------------
 
 frontend_origin = os.getenv(
     "FRONTEND_ORIGIN",
@@ -45,19 +39,13 @@ app.add_middleware(
 )
 
 
-# --------------------------------------------------
-# BACKGROUND JOBS
-# --------------------------------------------------
-# Расчёт идёт в фоне в одном рабочем потоке (по одному за раз),
-# а клиент опрашивает статус через GET /api/jobs/{job_id}.
-# Работает при запуске ОДНОГО процесса uvicorn.
 
 executor = ThreadPoolExecutor(max_workers=1)
 jobs = {}
 jobs_lock = Lock()
 
-MAX_ACTIVE_JOBS = 3        # сколько задач может ждать/идти одновременно
-JOB_TTL_SECONDS = 60 * 60  # как долго хранить готовый результат
+MAX_ACTIVE_JOBS = 3        
+JOB_TTL_SECONDS = 60 * 60  
 
 
 def cleanup_jobs():
@@ -98,9 +86,6 @@ def run_job(job_id, target, quantity, seed):
             )
 
 
-# --------------------------------------------------
-# REQUEST FORMAT
-# --------------------------------------------------
 
 class OptimizationRequest(BaseModel):
     target: str = Field(min_length=1, max_length=100)
@@ -108,9 +93,6 @@ class OptimizationRequest(BaseModel):
     seed: int | None = None
 
 
-# --------------------------------------------------
-# HEALTH CHECK
-# --------------------------------------------------
 
 @app.get("/")
 def root():
@@ -125,9 +107,6 @@ def health():
     return {"status": "healthy"}
 
 
-# --------------------------------------------------
-# MATERIAL CATALOG
-# --------------------------------------------------
 
 @app.get("/api/materials")
 def get_materials():
@@ -135,9 +114,6 @@ def get_materials():
     return {"materials": engine.catalog}
 
 
-# --------------------------------------------------
-# MAIN OPTIMIZATION ENDPOINT
-# --------------------------------------------------
 
 @app.post("/api/optimize", status_code=202)
 def optimize(request: OptimizationRequest):
@@ -146,8 +122,6 @@ def optimize(request: OptimizationRequest):
     with jobs_lock:
         cleanup_jobs()
 
-        # Повторный такой же запрос (например, ретрай браузера) —
-        # возвращаем уже существующую задачу, а не запускаем новую.
         for job_id, job in jobs.items():
             if job["key"] == key and job["status"] in ("queued", "running"):
                 return {"job_id": job_id, "status": job["status"]}
