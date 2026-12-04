@@ -9,7 +9,6 @@ class EvaluatorMixin:
         bodies = [shape(i, pose)[0] for i, pose in enumerate(poses)]
         occupied = set().union(*bodies, *paths.values())
         xs, ys = zip(*occupied)
-        # Рамка от начала основной зоны: x=1..W, y=1..H.
         area = max(xs) * max(ys)
         length = sum(len(path) for path in paths.values())
         min_area = sum(map(len, bodies))
@@ -20,10 +19,6 @@ class EvaluatorMixin:
         return length, area, 0.8*norm_length + 0.2*norm_area
 
     def pack_candidate(self, poses, paths, score):
-        """Формат архитектора: координаты 1..70, углы в градусах.
-        rate — точная дробь в ед./мин, строка для JSON.
-        ID стабилен в пределах производственного графа.
-        """
         edges = self.edges
         names = self.names
         recipes = self.recipes
@@ -41,7 +36,6 @@ class EvaluatorMixin:
         return dict(modules=modules, conveyors=conveyors, score=float(score))
 
     def unpack_candidate(self, candidate):
-        """Восстановить рабочий формат для текущего графа; порядок линий сохраняется."""
         edges = self.edges
         names = self.names
         modules = {m["id"]: m for m in candidate["modules"]}
