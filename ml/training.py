@@ -1,4 +1,3 @@
-"""Fit and compare four regressors; persist encoder and model together."""
 import json
 from pathlib import Path
 from time import perf_counter
@@ -9,7 +8,6 @@ from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 class ModelBundle:
-    """Explicit encoder + estimator; works across CatBoost/sklearn tag APIs."""
     def __init__(self, encoder, model):
         self.named_steps = {'encoder': encoder, 'model': model}
     def fit(self, X, y):
