@@ -390,5 +390,4 @@ async function getBlueprint() {
 
 drawButton.addEventListener("click", getBlueprint);
 
-// При загрузке страницы проверяем сервер и получаем реальный каталог материалов.
 loadMaterials();
