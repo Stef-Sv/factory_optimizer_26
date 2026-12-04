@@ -1,4 +1,3 @@
-"""Experimental SA with predicted score; existing optimizer remains untouched."""
 from random import Random
 from math import exp, isfinite
 from time import perf_counter
@@ -23,7 +22,6 @@ def optimize_ml(engine, baseline, score, seed, steps=None):
             else: new[i]=(x,y,(r+rng.choice([1,2,3]))%4)
             new=tuple(new); body=engine.geometry(new)
             if body is None or not engine.buffers_clear(new,body): continue
-            # Current architecture has no global gap; reject unsupported future changes.
             if engine.SA_REQUIRE_GAP: raise ValueError('SA_REQUIRE_GAP=True not supported in ML mode')
             shapes=[engine.shape(j,p) for j,p in enumerate(new)]
             if any(not any(engine.inside(p) and p not in body for p in shapes[a][2]) or not any(engine.inside(p) and p not in body for p in shapes[b][1]) for a,b,_ in engine.edges): continue
@@ -36,7 +34,6 @@ def optimize_ml(engine, baseline, score, seed, steps=None):
             if delta<0 or rng.random()<z/(1+z): current,current_score=new,value; accepted+=1
         temperature*=engine.SA_COOLING
     checks=[]
-    # The initial PBC layout is a fallback, not an ML-generated improvement.
     for poses,pred in sorted(top.items(),key=lambda x:x[1]):
         routed=engine.negotiated(poses,rounds=80,route_seed=seed,adaptive=True)
         if routed is None:
