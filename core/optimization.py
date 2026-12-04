@@ -2,7 +2,6 @@ from ._imports import *
 
 class OptimizationMixin:
     def optimize_layout(self, candidate, seed, hc_steps=100, sa_steps=5000):
-        """Независимые HC и SA из одного baseline; локальная трассировка."""
         HC_BELT_BRIDGE = self.HC_BELT_BRIDGE
         HC_NEIGHBORS = self.HC_NEIGHBORS
         HC_REQUIRE_GAP = self.HC_REQUIRE_GAP
@@ -34,7 +33,6 @@ class OptimizationMixin:
                   "может сохраниться, если улучшение не найдено.", flush=True)
         movable=[i for i in range(len(poses)) if i not in depots]
         incident={i:[e for e,(a,b,_) in enumerate(edges) if i in (a,b)] for i in movable}
-        # Сохраняем минимальный зазор исходной схемы (1 или 2), включая диагонали.
         bodies={i:shape(i,poses[i])[0] for i in movable}
         gap=2
         for i in movable:
@@ -47,7 +45,6 @@ class OptimizationMixin:
             a,b,_=edges[e]
             starts=sorted(p for p in shape(a,ps[a])[2]-blocked if inside(p))
             goals={p for p in shape(b,ps[b])[1]-blocked if inside(p)}
-            # Один BFS на несколько портов. Для совпадающих портов требуется >=2 клетки.
             rng.shuffle(starts)
             q=deque(starts); parent={p:None for p in starts}
             while q:
@@ -71,7 +68,7 @@ class OptimizationMixin:
             if kind=='shift':
                 dx,dy=rng.choice([(1,0),(-1,0),(0,1),(0,-1)])
                 new[i]=(x+dx,y+dy,r)
-            else:  # rotate
+            else:
                 new[i]=(x,y,(r+rng.choice([1,2,3]))%4)
             new=tuple(new); body=geometry(new)
             if body is None or not buffers_clear(new, body):return None
@@ -80,7 +77,6 @@ class OptimizationMixin:
                     others=set().union(*(shape(j,new[j])[0] for j in movable if j!=i))
                     if any((x+dx,y+dy) in others for x,y in shape(i,new[i])[0] for dx in range(-gap,gap+1) for dy in range(-gap,gap+1)):return None
             changed=set(e for i in moved for e in incident[i])
-            # Если новый корпус перекрывает чужую линию, её также перепрокладываем.
             changed.update(e for e,p in lines.items() if body.intersection(p))
             result={e:p for e,p in lines.items() if e not in changed}
             occupied=set().union(*result.values()) if result else set()
@@ -115,11 +111,9 @@ class OptimizationMixin:
                         if neighbor is None or trial[2]<neighbor[2]:neighbor=trial
                     if neighbor is None:
                         continue
-                    # Сохраняем лучшего валидного соседа даже без улучшения.
                     hc_iteration_candidates[iterations] = pack_candidate(*neighbor)
                     if neighbor[2] < current[2]:
                         current=best=neighbor; accepted+=1
-                # Отбор для будущего датасета: лучший и каждый 10-й по номеру итерации.
                 selected_iterations = {i for i in hc_iteration_candidates if i % 10 == 0}
                 if hc_iteration_candidates:
                     selected_iterations.add(min(hc_iteration_candidates,
@@ -139,7 +133,6 @@ class OptimizationMixin:
                         attempted+=1; trial=propose(current[0],current[1],weights,allow_bridges=SA_BELT_BRIDGE, require_gap=SA_REQUIRE_GAP)
                         if trial is None:continue
                         valid+=1; delta=trial[2]-current[2]
-                        # Count every valid proposal, even when SA rejects it.
                         if valid % 377 == 0:
                             sa_dataset_candidates[valid] = pack_candidate(*trial)
                         if sa_best_valid is None or trial[2] < sa_best_valid['score']:
