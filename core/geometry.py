@@ -2,7 +2,6 @@ from ._imports import *
 
 class GeometryMixin:
     def shape(self, i, pose):
-        """Построить клетки корпуса, входной и выходной стороны при повороте по часовой стрелке."""
         depots = self.depots
         sizes = self.sizes
         x,y,r = pose
@@ -17,14 +16,12 @@ class GeometryMixin:
         return body, sides[(r+2)%4], sides[r]
 
     def inside(self, cell):
-        """Проверить координаты основной зоны. Склад расположен вне неё при x=0."""
         H = self.H
         W = self.W
         x,y = cell
         return 1 <= x <= W and 1 <= y <= H
 
     def geometry(self, poses):
-        """Вернуть занятые клетки либо None при пересечении, выходе за карту или смещении разгрузчика."""
         depots = self.depots
         inside = self.inside
         shape = self.shape
