@@ -134,16 +134,6 @@ button:disabled {
   cursor: not-allowed;
 }
 
-.message {
-  min-height: 18px;
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.message.error { color: var(--bad); }
-.message.success { color: var(--good); }
-
 .drawing-panel {
   padding: 20px;
 }
