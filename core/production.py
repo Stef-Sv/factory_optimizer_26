@@ -2,12 +2,10 @@ from ._imports import *
 
 class ProductionMixin:
     def equipment(self, unit):
-        """Вернуть размеры корпуса в клетках по строке facilities.csv."""
         facilities = self.facilities
         return tuple(map(int,facilities[unit]["Size"].lower().split("x")))
 
     def demand(self, target, quantity, minutes):
-        """Решить баланс выпуска и потребления, включая замкнутые цепочки, в точных дробях."""
         BELT_RATE = self.BELT_RATE
         H = self.H
         LOGISTICS_RATE = self.LOGISTICS_RATE
@@ -55,12 +53,10 @@ class ProductionMixin:
         sink = "склад продукции"
         recipes[sink] = ("Protocol Stash",equipment("Protocol Stash"),LOGISTICS_RATE,{target:1})
         keys = list(reversed(recipes))
-        # Для руды один логистический цикл — время подачи одной единицы.
         cycle = Fraction(facilities[recipes[target][0]]["Speed (s)"])/60 if target in formulas else Fraction(1, LOGISTICS_RATE)
         duration = cycle if minutes is None else Fraction(str(minutes))
         if duration<=0:
             raise ValueError("Срок должен быть положительным.")
-        # F_сырья = сумма расходов потребителей. Последняя колонка — внешний заказ.
         rows = [[Fraction(i==j)-recipes[j][3].get(i,0) for j in keys] +
                 [Fraction(str(quantity))/duration if i==sink else Fraction(0)] for i in keys]
         for j in range(len(keys)):
@@ -76,13 +72,11 @@ class ProductionMixin:
         flow = {k:row[-1] for k,row in zip(keys,rows)}
         if min(flow.values())<=0:
             raise ValueError("Нет положительного стационарного баланса.")
-        # Источники, затем стадии в порядке обхода зависимостей и последним — склад.
         ordered = sorted(keys,key=lambda k: 0 if not recipes[k][3] else 2 if k==sink else 1)
         counts = {k:ceil(flow[k]/recipes[k][2]) for k in ordered}
         return recipes,flow,counts
 
     def network(self, recipes, flow, counts):
-        # Отдельная линия сырья для каждого физического потребителя.
         BELT_RATE = self.BELT_RATE
         LOGISTICS_RATE = self.LOGISTICS_RATE
         machines = [k for k,n in counts.items() if recipes[k][3] for _ in range(n)]
@@ -108,7 +102,6 @@ class ProductionMixin:
                             left = supply
                     edges.append((source, j, amount))
                     need -= amount
-        # Проверяем поток каждого ингредиента на входе каждого экземпляра.
         received = [Counter() for _ in names]
         sent = Counter()
         for a,b,rate in edges:
@@ -122,7 +115,6 @@ class ProductionMixin:
         return names, edges, recipes
 
     def required_area(self, module_area, module_count):
-        """Предварительная оценка площади по архитектуре: корпуса + запас под связи."""
         return module_area + 4 * max(0, module_count - 1)
 
     def prepare(self):
@@ -152,8 +144,6 @@ class ProductionMixin:
                               and max(incoming[i],outgoing[i]) > max(sz[i])}
                 if not overloaded:
                     return ns, es, rec, ds, sz
-                # Разделяем нагрузку между дополнительными экземплярами, затем
-                # пересчитываем все входы и выходы с тем же суммарным выпуском.
                 for k in overloaded:
                     counts[k] += 1
         raise ValueError("Производство заданного количества материала невозможно разместить на данной площади")
