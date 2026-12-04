@@ -1,4 +1,3 @@
-"""Selection of validated candidates; raw CSV rows, no ML preprocessing."""
 import csv
 import json
 from math import isfinite
@@ -17,7 +16,6 @@ def select_pbc(candidates):
 
 
 def selected_candidates(result):
-    """Deduplicate identical packed layouts within one order, across algorithms."""
     opt = result.get('optimization_candidates', {})
     groups = (('PBC', select_pbc(result.get('candidates', []))),
               ('HC', opt.get('HC_dataset_candidates', {})),
@@ -34,7 +32,6 @@ def selected_candidates(result):
 
 
 def collect_rows(engine, result):
-    """Collect 49-column rows from the current prepared order and run result."""
     static = extract_static_features(engine)
     rows = []
     for stage, number, candidate in selected_candidates(result):
@@ -47,7 +44,6 @@ def collect_rows(engine, result):
 
 
 def write_rows(path, rows):
-    """Write a standalone CSV for one run; never silently overwrite existing data."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('x', encoding='utf-8', newline='') as f:
