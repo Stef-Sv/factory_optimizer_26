@@ -73,19 +73,15 @@ class FactoryOptimizer(ProductionMixin, GeometryMixin, PlacementMixin, RoutingMi
         for attempt in range(1, MAX_ATTEMPTS+1):
             seed = RUN_SEED + attempt - 1
             print(f"Попытка {attempt}/{MAX_ATTEMPTS} — размещение {len(names)} модулей. Кандидатов: {len(candidates)}/{CANDIDATE_COUNT}.", flush=True)
-            # Компактный шаблон только для подходящих повторяющихся графов.
             compact = compact_group_candidate(seed) if folded_groups is not None else None
             if compact is not None:
                 poses, routed = compact
             else:
-                # Для произвольных графов сохраняется прежний Placement by Connection.
-                # В плотном шаблонном случае пробуем другой seed вместо дорогого отката.
                 if (folded_groups is not None and len(folded_groups)>=8
                         and (candidates or attempt % 10 != 0)):
                     print("  Компактная укладка не прошла трассировку; следующий seed.",flush=True)
                     continue
                 strategy = (attempt-1)%3 if len(names)-len(depots)>68 else (attempt-1)%2
-                # Every fifth attempt explores a tighter placement and adaptive routing.
                 adaptive = attempt % 5 == 0
                 if adaptive: strategy = (seed-1)%3 + 3
                 poses = generate(seed, strategy)
