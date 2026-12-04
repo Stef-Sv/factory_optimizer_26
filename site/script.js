@@ -1,4 +1,3 @@
-// Адрес уже опубликованного Python API на Render.
 const API_URL = "https://factory-optimizer-api.onrender.com";
 
 const materialSelect = document.getElementById("materialSelect");
@@ -39,7 +38,6 @@ async function loadMaterials() {
 
     materialSelect.innerHTML = "";
     materials.forEach((item) => {
-      // API обычно возвращает список строк. Объекты тоже поддерживаются.
       const name = typeof item === "string"
         ? item
         : (item.name || item.material || item["English name"]);
@@ -126,7 +124,6 @@ function renderBlueprint(result) {
     return;
   }
 
-  // Сетка 70 x 70. Одна клетка SVG равна 10 условным единицам.
   const gridSize = 70;
   const cell = 10;
   const svg = svgElement("svg", {
@@ -136,12 +133,10 @@ function renderBlueprint(result) {
     "aria-label": "Чертёж производственной схемы 70 на 70"
   });
 
-  // Светлый фон чертежа.
   svg.appendChild(svgElement("rect", {
     x: 0, y: 0, width: 700, height: 700, fill: "#e7e9eb"
   }));
 
-  // Тонкая сетка.
   const grid = svgElement("g", {
     stroke: "#c5cbd0",
     "stroke-width": "0.55",
@@ -157,7 +152,6 @@ function renderBlueprint(result) {
   }
   svg.appendChild(grid);
 
-  // Нумерация осей через каждые 10 клеток.
   const axis = svgElement("g", {
     fill: "#69727a",
     "font-size": "8",
@@ -173,7 +167,6 @@ function renderBlueprint(result) {
   }
   svg.appendChild(axis);
 
-  // Стрелка направления конвейера.
   const defs = svgElement("defs");
   const marker = svgElement("marker", {
     id: "beltArrow",
@@ -191,7 +184,6 @@ function renderBlueprint(result) {
   defs.appendChild(marker);
   svg.appendChild(defs);
 
-  // Конвейеры рисуем до модулей, чтобы линии не перекрывали подписи.
   conveyors.forEach((belt) => {
     const path = Array.isArray(belt.path) ? belt.path : [];
     if (path.length < 2) return;
@@ -216,7 +208,6 @@ function renderBlueprint(result) {
     }
   });
 
-  // Корпуса модулей с подписями-инициалами.
   modules.forEach((module) => {
     const x = Number(module.X);
     const y = Number(module.Y);
@@ -225,7 +216,6 @@ function renderBlueprint(result) {
 
     if (![x, y, width, height].every(Number.isFinite)) return;
 
-    // В API размеры передаются до поворота; для 90/270 меняем стороны.
     const rotation = Number(module.rotation || 0);
     if (Math.abs(rotation % 180) === 90) {
       [width, height] = [height, width];
@@ -299,7 +289,6 @@ function showStats(result) {
   }
 }
 
-// Опрашиваем задачу, пока сервер не закончит расчёт.
 async function waitForJob(jobId) {
   const pollEvery = 2000;
   const maxWaitMs = 20 * 60 * 1000;
@@ -314,7 +303,6 @@ async function waitForJob(jobId) {
       response = await fetch(`${API_URL}/api/jobs/${jobId}`);
       networkErrors = 0;
     } catch (error) {
-      // Разовый сбой сети не должен ломать расчёт — пробуем ещё.
       if (++networkErrors >= 5) throw new Error("Потеряна связь с сервером.");
       continue;
     }
