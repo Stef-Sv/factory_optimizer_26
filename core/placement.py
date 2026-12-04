@@ -2,7 +2,6 @@ from ._imports import *
 
 class PlacementMixin:
     def distance_maps(self, blocked, sources):
-        """Расстояния от каждого выходного буфера по свободным клеткам."""
         H = self.H
         W = self.W
         inside = self.inside
@@ -48,7 +47,6 @@ class PlacementMixin:
             h=max(y for x,y in body)
             space=correlate2d(reserved.astype(int),np.ones((h,w),int),mode="valid")==0
             if strategy==2 or (len(names)>65 and len(names)-len(depots)<=68):
-                # Регулярные проходы сохраняют подходы к портам при плотной загрузке.
                 yy,xx=np.indices(space.shape)
                 step=7 if strategy==2 else 8
                 space &= ((xx-(4 if step==7 else 5))%step==0) & ((yy-1)%step==0)
@@ -63,7 +61,6 @@ class PlacementMixin:
                     best[ok]=np.minimum(best[ok],distance[yy[ok],xx[ok]])
                 scores+=best
                 radius+=best/len(neighbors)
-            # Обе рабочие стороны должны оставаться доступными.
             for ports in (inp,out):
                 for x,y in ports:
                     xx,yy=xs+x-1,ys+y-1
@@ -71,7 +68,6 @@ class PlacementMixin:
                     clear=ok.copy()
                     clear[ok]=~port_obstacles[yy[ok],xx[ok]]
                     scores[~clear]=np.inf
-            # Предпочтение свободным транспортным коридорам, а не только ближайшим корпусам.
             if strategy:
                 density=maximum_filter(occupied, size=7, mode="constant").astype(int)
                 near=correlate2d(density,np.ones((h,w),int),mode="valid")
@@ -82,7 +78,6 @@ class PlacementMixin:
         return [p for _,p in sorted(choices)]
 
     def production_groups(self, module_count, connections):
-        """Слабосвязные компоненты: общие поставщики, слияния и циклы остаются вместе."""
         adjacency = [set() for _ in range(module_count)]
         for a, b, _ in connections:
             adjacency[a].add(b)
@@ -132,11 +127,8 @@ class PlacementMixin:
                 print(f"  Размещено сейчас: {len(placed)}/{len(names)}. Проверено ходов: {3*len(names)-budget}.", flush=True)
                 last_report = now
             if len(placed)==len(names):return tuple(placed[i] for i in range(len(names)))
-            # До завершения текущей группы не размещаем корпуса следующей.
-            # Разгрузчики всех групп уже закреплены на стене, как в исходной версии.
             active_group = next(g for g in groups if any(i not in placed for i in g))
             options=[i for i in active_group if i not in placed]
-            # В цикле сначала берём узел с уже размещённым источником.
             linked=lambda i:sum(j in placed for j in parents[i])
             options=[i for i in options if linked(i)]
             if not options:return
@@ -152,11 +144,6 @@ class PlacementMixin:
         return visit()
 
     def identify_folded_groups(self):
-        """Структурный шаблон, не зависящий от названий материалов.
-
-        Один разгрузчик -> 5x5 -> две цепочки 5x5 -> 3x3 -> 3x3.
-        Другие топологии, размеры и общие поставщики обрабатывает исходный PBC.
-        """
         CGP_MAX_GROUPS = self.CGP_MAX_GROUPS
         CGP_MIN_GROUPS = self.CGP_MIN_GROUPS
         H = self.H
@@ -201,12 +188,6 @@ class PlacementMixin:
         return result
 
     def compact_group_candidate(self, seed):
-        """Укладка групп 19x10 с двумя встречными ветвями и проходами между рядами.
-
-        Шаблон использует зазор 1 клетка (старый PBC сохраняет 2). Все внутренние
-        линии фиксируются до поиска внешних. Проверка полного графа обязательна.
-        Никакого дополнительного перебора с откатами нет.
-        """
         H = self.H
         W = self.W
         depots = self.depots
@@ -221,7 +202,6 @@ class PlacementMixin:
         if folded_groups is None: return None
         rng=Random(seed)
         count=len(folded_groups)
-        # Слева минимум 8 свободных столбцов для внешних линий. Ряды через 12 клеток.
         capacity_cols=(W-9+1)//20
         capacity_rows=(H-10)//12+1
         cols=max(1,ceil(count/capacity_rows))
@@ -238,7 +218,6 @@ class PlacementMixin:
         fixed={}
         for (root,branches),(x,y) in zip(folded_groups,slots):
             placed[root]=(x,y,0)
-            # Варианты seed меняют назначение двух равноправных ветвей.
             branches=list(branches)
             rng.shuffle(branches)
             for j,(plant,ref,stash,e1,e2,e3) in enumerate(branches):
@@ -258,8 +237,6 @@ class PlacementMixin:
                     fixed[e]=[(x+u,y+v) for u,v in path]
         poses=tuple(placed[i] for i in range(len(names)))
         if geometry(poses) is None: return None
-        # Проверка зазора 1 между всеми производственными корпусами.
-        # У разгрузчиков вдоль стены сохранена исходная фиксация без зазора.
         occupied=set()
         for i,p in enumerate(poses):
             if i in depots: continue
@@ -268,7 +245,6 @@ class PlacementMixin:
                    for dx in (-1,0,1) for dy in (-1,0,1)):
                 return None
             occupied.update(body)
-        # Защитная проверка фиксированных маршрутов до передачи маршрутизатору.
         fixed_cells=[p for path in fixed.values() for p in path]
         if len(fixed_cells)!=len(set(fixed_cells)): return None
         if not all(map(inside,fixed_cells)): return None
