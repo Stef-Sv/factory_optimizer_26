@@ -7,10 +7,10 @@ OPTIMIZE_LAYOUT = True
 HC_STEPS = 100
 HC_NEIGHBORS = 25
 HC_BELT_BRIDGE = True
-HC_REQUIRE_GAP = False  # HC: допускаем соприкосновение корпусов, но не наложение  # разрешать новые прямые перпендикулярные пересечения только в HC
-SA_BELT_BRIDGE = True   # разрешать новые Belt Bridge в SA
-SA_REQUIRE_GAP = False  # SA: запрет наложения корпусов без обязательного зазора
-SA_STEPS = 7000         # верхний предел
+HC_REQUIRE_GAP = False  
+SA_BELT_BRIDGE = True  
+SA_REQUIRE_GAP = False  
+SA_STEPS = 7000         
 SA_T_START = 100
 SA_T_END = 0.1
 SA_COOLING = 0.97
@@ -18,12 +18,11 @@ SA_PER_TEMP = 50
 leaf_share = 1
 MINUTES = None
 W, H = 70, 70
-SEED = None  # None — новый seed при каждом запуске; целое число — воспроизводимый запуск
-BELT_RATE = 30  # модельная пропускная способность, ед./мин
-LOGISTICS_RATE = 30  # для одного разгрузчика или приёмника, ед./мин
+SEED = None  
+BELT_RATE = 30  
+LOGISTICS_RATE = 30  
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
-# Типы модулей из таблицы 4 и уточнённый архитектором порядок 29 связей.
 ML_MODULE_TYPES = (
     "Depot Unloader", "Filling Unit", "Fitting Unit", "Gearing Unit",
     "Grinding Unit", "Moulding Unit", "Packaging Unit", "Planting Unit",
