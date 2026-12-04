@@ -46,7 +46,6 @@ class RoutingMixin:
         poles=[]
         if body is None: return None
         fixed_paths = {} if fixed_paths is None else dict(fixed_paths)
-        # Внутренние связи шаблона фиксированы; внешние линии их не пересекают.
         fixed_cells = set().union(*fixed_paths.values()) if fixed_paths else set()
         if body & fixed_cells: return None
         blocked=body | fixed_cells
@@ -57,7 +56,6 @@ class RoutingMixin:
         n=W*H
         def cell_id(p):
             return (p[1]-1)*W+p[0]-1
-        # Два направления в каждой клетке. Их независимое использование даёт прямой мост.
         starts=[];ends=[]
         for e in edge_ids:
             i,j,_=edges[e]
@@ -83,8 +81,6 @@ class RoutingMixin:
         def find_route(e,cost):
             graph.data[:]=(cost[targets]+cost[origins])*0.5
             src=starts[e];dst=ends[e]
-            # Клемма занимает обе оси. Учитываем занятость каждой даже на прямом участке.
-            # Добавить стоимость обеих осей начальной клеммы к каждому источнику.
             source_nodes=np.r_[src,src+n]
             penalties=cost[(source_nodes+n)%(2*n)]
             goals=np.r_[dst,dst+n]
@@ -175,7 +171,6 @@ class RoutingMixin:
         return None
 
     def route_with_bridges(self, starts, goals, body, lines):
-        """Multi-source BFS with incoming direction; bridges only on straight interiors."""
         inside = self.inside
         use = {}
         for path in lines.values():
@@ -214,7 +209,6 @@ class RoutingMixin:
         return None
 
     def buffers_clear(self, poses, body=None):
-        """HC/SA: корпуса не должны занимать клетки входных и выходных зон."""
         geometry = self.geometry
         shape = self.shape
         if body is None:
